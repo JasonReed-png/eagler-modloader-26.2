@@ -25,8 +25,12 @@ public final class EmlHooks {
 
 	public static void afterBootstrap() {
 		if (clientProgram || common) return;
-		startCommon();
-		GeneratedMods.freezeRegistries();
+		try {
+			startCommon();
+			GeneratedMods.freezeRegistries();
+		} catch (Throwable t) {
+			failed("eaglermodloader", "bootstrap", t);
+		}
 	}
 
 	public static void startCommon() {

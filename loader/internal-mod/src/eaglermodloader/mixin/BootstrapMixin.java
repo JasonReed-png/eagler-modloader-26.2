@@ -16,6 +16,11 @@ import eaglermodloader.runtime.EmlHooks;
 public abstract class BootstrapMixin {
 	@Inject(method = "bootStrap", at = @At("TAIL"))
 	private static void eml$afterBootstrap(CallbackInfo ci) {
-		EmlHooks.afterBootstrap();
+		try {
+			EmlHooks.afterBootstrap();
+		} catch (Throwable t) {
+			System.err.println("[eagler-modloader] bootstrap initialization failed, continuing without it:");
+			t.printStackTrace();
+		}
 	}
 }

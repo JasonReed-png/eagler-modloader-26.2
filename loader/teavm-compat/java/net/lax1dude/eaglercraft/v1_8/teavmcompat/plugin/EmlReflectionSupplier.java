@@ -22,14 +22,17 @@ import org.teavm.model.MethodReader;
  */
 public class EmlReflectionSupplier implements ReflectionSupplier {
 	private Set<String> classes;
+	private Set<String> namedClasses;
 
 	private synchronized Set<String> classes(ReflectionContext context) {
 		if (classes == null) {
 			classes = new HashSet<>();
+			namedClasses = new HashSet<>();
 			try (InputStream in = context.getClassLoader().getResourceAsStream("eml-reflect.txt")) {
 				if (in != null) {
 					for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
 						if (line.startsWith("C ")) classes.add(line.substring(2).trim());
+						if (line.startsWith("N ")) namedClasses.add(line.substring(2).trim());
 					}
 				}
 			} catch (Exception e) {
@@ -40,9 +43,14 @@ public class EmlReflectionSupplier implements ReflectionSupplier {
 		return classes;
 	}
 
+	private boolean reflectionVisible(ReflectionContext context, String className) {
+		classes(context);
+		return classes.contains(className) || namedClasses.contains(className);
+	}
+
 	@Override
 	public Collection<String> getAccessibleFields(ReflectionContext context, String className) {
-		if (!classes(context).contains(className)) return Collections.emptyList();
+		if (!reflectionVisible(context, className)) return Collections.emptyList();
 		ClassReader cls = context.getClassSource().get(className);
 		if (cls == null) return Collections.emptyList();
 		List<String> out = new ArrayList<>();
@@ -52,7 +60,7 @@ public class EmlReflectionSupplier implements ReflectionSupplier {
 
 	@Override
 	public Collection<MethodDescriptor> getAccessibleMethods(ReflectionContext context, String className) {
-		if (!classes(context).contains(className)) return Collections.emptyList();
+		if (!reflectionVisible(context, className)) return Collections.emptyList();
 		ClassReader cls = context.getClassSource().get(className);
 		if (cls == null) return Collections.emptyList();
 		List<MethodDescriptor> out = new ArrayList<>();
@@ -68,13 +76,17 @@ public class EmlReflectionSupplier implements ReflectionSupplier {
 	@Override
 	public Collection<String> getClassesFoundByName(ReflectionContext context) {
 		List<String> out = new ArrayList<>();
-		for (String c : classes(context)) if (context.getClassSource().get(c) != null) out.add(c);
+		classes(context);
+		Set<String> found = new HashSet<>(classes);
+		found.addAll(namedClasses);
+		for (String c : found) if (context.getClassSource().get(c) != null) out.add(c);
 		return out;
 	}
 
 	/** Lets Class.forName find them (see EmlHooks.reflectionRoots). */
 	@Override
 	public boolean isClassFoundByName(ReflectionContext context, String name) {
-		return classes(context).contains(name);
+		classes(context);
+		return classes.contains(name) || namedClasses.contains(name);
 	}
 }
