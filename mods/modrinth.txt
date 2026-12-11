@@ -11,7 +11,7 @@ appleskin                # Saturation Bar
 tnt-timer                # TNT Countdown
 multi-key-bindings
 Shulkerboxtooltip
-Ukulib
+ukulib
 Toggle-sprint-display
 Crosshair-indicator
 ferrite-core
