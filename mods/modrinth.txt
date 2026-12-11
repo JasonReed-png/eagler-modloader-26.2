@@ -5,21 +5,19 @@
 logical-zoom             # Zoom
 gamma-utils              # Fullbright
 clear-fog                # No Fog
-block-outline-customizer # Block Outline
-fpsdisplay               # FPS
-cps-plus                 # CPS
-clean-keystrokes         # Keystrokes
-gui-clock                # Clock
-gui-compass              # Coordinates (with facing direction)
 ukus-armor-hud           # Armor Status
 toggle-sprint-display    # Sprint Status
 appleskin                # Saturation Bar
 tnt-timer                # TNT Countdown
-autogg-fabric            # AutoGG
-nopeeking                # Password Hider
-emoji-type               # Emoji Type
-simple-item-editor       # Item Editor
-impact-frames-pvp        # Impact Frames
+multi-key-bindings
+Shulkerboxtooltip
+Ukulib
+Toggle-sprint-display
+Crosshair-indicator
+ferrite-core
+immediatelyfast
+continuity
+
 # Not included: Replay Mod and Sodium. Together they made the browser compiler run out of memory
 # (Replay Mod bundles a web server, Guava and image libraries; Sodium replaces the renderer with
 # desktop OpenGL code the browser doesn't have). Replay Mod's video export also needs ffmpeg.
