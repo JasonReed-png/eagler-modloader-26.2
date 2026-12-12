@@ -64,11 +64,10 @@ public class EmlReflectionSupplier implements ReflectionSupplier {
 		ClassReader cls = context.getClassSource().get(className);
 		if (cls == null) return Collections.emptyList();
 		List<MethodDescriptor> out = new ArrayList<>();
-		// constructors only: settings libraries and Gson create objects this way. Keeping every method
-		// would keep everything those methods call, which is too much for the compiler with many mods.
-		for (MethodReader m : cls.getMethods()) {
-			if (m.getName().equals("<init>")) out.add(m.getDescriptor());
-		}
+		// Reflection may invoke both constructors and methods. The weave narrows this to classes a mod
+		// actually names or reflects on; making all methods available for those classes is still much
+		// smaller and more correct than guessing at constructor-only access.
+		for (MethodReader m : cls.getMethods()) out.add(m.getDescriptor());
 		return out;
 	}
 

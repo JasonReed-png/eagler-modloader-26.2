@@ -112,14 +112,14 @@ final class ReflectionScan {
 				}
 				if (lists && !library) {
 					reflected.add(cn.name);
-					for (String n : named) if (!n.startsWith("java/") && !isGame(n)) reflected.add(n);
+					for (String n : named) if (!n.startsWith("java/")) reflected.add(n);
 				}
 				// a mod class named as a class literal (Config.class) is nearly always handed to a library
 				// that uses reflection on it (Cloth Config's AutoConfig.register, YACL, Gson, ...)
 				for (AbstractInsnNode in = library ? null : m.instructions.getFirst(); in != null; in = in.getNext()) {
 					if (in instanceof LdcInsnNode ldc && ldc.cst instanceof Type t && t.getSort() == Type.OBJECT) {
 						String n = t.getInternalName();
-						if (!n.startsWith("java/") && !isGame(n)) reflected.add(n);
+						if (!n.startsWith("java/")) reflected.add(n);
 					}
 				}
 			}
