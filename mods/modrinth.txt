@@ -2,14 +2,20 @@
 # One project per line: the slug from its Modrinth URL (modrinth.com/mod/<slug>), or "slug@version" to pin one.
 # The newest Fabric version for Minecraft 26.2 is used. Jars you put in mods/ yourself are built in too.
 
+logical-zoom             # Zoom
+gamma-utils              # Fullbright
 clear-fog                # No Fog
 ukus-armor-hud           # Armor Status
 toggle-sprint-display    # Sprint Status
 appleskin                # Saturation Bar
+tnt-timer                # TNT Countdown
 multi-key-bindings
 Shulkerboxtooltip
 ukulib
 Crosshair-indicator
+ferrite-core
+immediatelyfast
+continuity
 
 # Not included: Replay Mod and Sodium. Together they made the browser compiler run out of memory
 # (Replay Mod bundles a web server, Guava and image libraries; Sodium replaces the renderer with
