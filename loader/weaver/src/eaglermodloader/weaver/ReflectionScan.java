@@ -51,6 +51,8 @@ final class ReflectionScan {
 	private static final Set<String> REFLECT = Set.of("getDeclaredFields", "getFields", "getDeclaredField", "getField",
 			"getDeclaredMethods", "getMethods", "getDeclaredMethod", "getMethod", "getDeclaredConstructors", "getConstructors",
 			"getDeclaredConstructor", "getConstructor", "newInstance", "getRecordComponents");
+	private static final Set<String> REFLECT_METHODS = Set.of("getDeclaredMethods", "getMethods", "getDeclaredMethod", "getMethod",
+			"getRecordComponents");
 	private static final String[] JDK_COLLECTIONS = { "java.util.ArrayList", "java.util.LinkedList", "java.util.HashMap",
 			"java.util.LinkedHashMap", "java.util.TreeMap", "java.util.HashSet", "java.util.LinkedHashSet", "java.util.TreeSet",
 			"java.util.ArrayDeque", "java.util.Vector", "java.util.concurrent.ConcurrentHashMap", "java.util.concurrent.CopyOnWriteArrayList" };
@@ -62,6 +64,7 @@ final class ReflectionScan {
 			s.filter(p -> p.toString().endsWith(".class")).forEach(files::add);
 		}
 		Set<String> reflected = new TreeSet<>();
+		Set<String> reflectedMethods = new TreeSet<>();
 		int rewired = 0, resources = 0;
 		for (Path p : files) {
 			String name = classes.relativize(p).toString().replace('\\', '/');
@@ -77,10 +80,16 @@ final class ReflectionScan {
 			boolean library = isLibrary(name);
 			for (MethodNode m : cn.methods) {
 				boolean lists = false;
+				boolean listsMethods = false;
 				Set<String> named = new TreeSet<>();
 				for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
 					if (in instanceof MethodInsnNode mi) {
 						if ((mi.owner.equals("java/lang/Class") || mi.owner.equals("java/lang/reflect/Constructor")) && REFLECT.contains(mi.name)) lists = true;
+						if (mi.owner.equals("java/lang/Class") && REFLECT_METHODS.contains(mi.name)) listsMethods = true;
+						if (mi.owner.equals("java/lang/reflect/Method") && mi.name.equals("invoke")) {
+							lists = true;
+							listsMethods = true;
+						}
 						if (mi.owner.startsWith("com/google/gson/")) lists = true; // Gson builds and fills objects by reflection
 						if (mi.owner.equals("java/lang/reflect/Field") && mi.name.equals("getGenericType") && mi.desc.equals("()Ljava/lang/reflect/Type;")) {
 							mi.setOpcode(Opcodes.INVOKESTATIC);
@@ -113,6 +122,10 @@ final class ReflectionScan {
 				if (lists && !library) {
 					reflected.add(cn.name);
 					for (String n : named) if (!n.startsWith("java/")) reflected.add(n);
+					if (listsMethods) reflectedMethods.add(cn.name);
+					for (String n : named) {
+						if (listsMethods && !n.startsWith("java/")) reflectedMethods.add(n);
+					}
 				}
 				// a mod class named as a class literal (Config.class) is nearly always handed to a library
 				// that uses reflection on it (Cloth Config's AutoConfig.register, YACL, Gson, ...)
@@ -172,8 +185,10 @@ final class ReflectionScan {
 		// their no-argument constructor by reflection, so those constructors must exist too
 		for (String c : JDK_COLLECTIONS) out.append("C ").append(c).append('\n');
 		for (String c : byName) out.append("N ").append(c.replace('/', '.')).append('\n');
+		for (String c : reflectedMethods) out.append("M ").append(c.replace('/', '.')).append('\n');
 		Files.write(classes.resolve("eml-reflect.txt"), out.toString().getBytes(StandardCharsets.UTF_8));
-		System.out.println("[compat] reflection: " + reflected.size() + " classes readable by reflection, " + generic
+		System.out.println("[compat] reflection: " + reflected.size() + " classes readable by reflection, " + reflectedMethods.size()
+				+ " classes with reflective methods, " + generic
 				+ " generic field types, " + rewired + " getGenericType calls rewired, " + resources + " getResourceAsStream calls pointed at the mods' files");
 	}
 

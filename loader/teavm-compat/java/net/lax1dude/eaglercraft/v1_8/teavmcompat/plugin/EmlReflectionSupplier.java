@@ -17,22 +17,25 @@ import org.teavm.model.MethodDescriptor;
 import org.teavm.model.MethodReader;
 
 /**
- * Added by eagler-modloader: the fields and constructors of the classes mods use reflection on
- * (eml-reflect.txt, written by the weave), so Field.get/set, Constructor.newInstance and Gson work for them.
+ * Added by eagler-modloader: fields and constructors of classes mods use for reflection, plus methods
+ * only for classes that mod bytecode uses with reflective method APIs (eml-reflect.txt, written by the weave).
  */
 public class EmlReflectionSupplier implements ReflectionSupplier {
 	private Set<String> classes;
 	private Set<String> namedClasses;
+	private Set<String> methodClasses;
 
 	private synchronized Set<String> classes(ReflectionContext context) {
 		if (classes == null) {
 			classes = new HashSet<>();
 			namedClasses = new HashSet<>();
+			methodClasses = new HashSet<>();
 			try (InputStream in = context.getClassLoader().getResourceAsStream("eml-reflect.txt")) {
 				if (in != null) {
 					for (String line : new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\n")) {
 						if (line.startsWith("C ")) classes.add(line.substring(2).trim());
 						if (line.startsWith("N ")) namedClasses.add(line.substring(2).trim());
+						if (line.startsWith("M ")) methodClasses.add(line.substring(2).trim());
 					}
 				}
 			} catch (Exception e) {
@@ -64,10 +67,10 @@ public class EmlReflectionSupplier implements ReflectionSupplier {
 		ClassReader cls = context.getClassSource().get(className);
 		if (cls == null) return Collections.emptyList();
 		List<MethodDescriptor> out = new ArrayList<>();
-		// Reflection may invoke both constructors and methods. The weave narrows this to classes a mod
-		// actually names or reflects on; making all methods available for those classes is still much
-		// smaller and more correct than guessing at constructor-only access.
-		for (MethodReader m : cls.getMethods()) out.add(m.getDescriptor());
+		boolean includeMethods = methodClasses.contains(className);
+		for (MethodReader m : cls.getMethods()) {
+			if (includeMethods || m.getName().equals("<init>")) out.add(m.getDescriptor());
+		}
 		return out;
 	}
 
