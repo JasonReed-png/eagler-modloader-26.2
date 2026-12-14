@@ -16,3 +16,7 @@ net.fabricmc.fabric.impl.item.VanillaTooltipProviderOrder#scrapeVanillaOrder
 # Mod Menu: update checks need virtual threads and the internet; Quilt Loader isn't present
 com.terraformersmc.modmenu.util.UpdateCheckerUtil#checkForUpdates0
 com.terraformersmc.modmenu.util.mod.quilt.QuiltMod#*
+
+# Shulker Box Tooltip: ender-chest updates schedule a delayed CompletableFuture executor,
+# which TeaVM in the browser does not implement
+com.misterpemodder.shulkerboxtooltip.impl.network.EnderChestListener#containerChanged
