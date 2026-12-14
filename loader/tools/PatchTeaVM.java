@@ -28,8 +28,8 @@ import org.objectweb.asm.Opcodes;
  * ("config") threw FileAlreadyExistsException; like the JDK it now returns when the directory exists.
  * And TCharset (java.nio.charset.Charset): forName/isSupported accept "UTF8" for UTF-8, as the JDK does
  * (TOML and other config libraries ask for it by that name).
- * Usage: java PatchTeaVM CLASS_FILE... (NullCheckInsertion, TeaVM, ReferenceResolver, TConstructor,
- * TMethod, TFiles, TCharset; patched in place)
+ * Usage: java PatchTeaVM CLASS_FILE... (NullCheckInsertion, TeaVM, ReferenceResolver, TField,
+ * TConstructor, TMethod, TFiles, TCharset; patched in place)
  */
 public class PatchTeaVM {
 	static final String CLS = "org/teavm/model/transformation/NullCheckInsertion";
@@ -40,11 +40,74 @@ public class PatchTeaVM {
 			Path p = Paths.get(a);
 			if (p.toString().endsWith("TeaVM.class")) patchOptimize(p);
 			else if (p.toString().endsWith("ReferenceResolver.class")) patchMissingAsWarnings(p);
-			else if (p.toString().endsWith("TConstructor.class") || p.toString().endsWith("TMethod.class")) patchAbstractCheck(p);
+			else if (p.toString().endsWith("TConstructor.class") || p.toString().endsWith("TMethod.class")) {
+				patchAbstractCheck(p);
+				patchReflectionAccessDiagnostic(p);
+			}
+			else if (p.toString().endsWith("TField.class")) patchReflectionAccessDiagnostic(p);
 			else if (p.toString().endsWith("TFiles.class")) patchCreateDirectories(p);
 			else if (p.toString().endsWith("TCharset.class")) patchCharsetAlias(p);
 			else patchNullChecks(p);
 		}
+	}
+
+	/** Include the missing reflective member in IllegalAccessException reports. */
+	static void patchReflectionAccessDiagnostic(Path p) throws Exception {
+		ClassReader cr = new ClassReader(Files.readAllBytes(p));
+		ClassWriter cw = new ClassWriter(0);
+		String className = cr.getClassName();
+		String memberClass = className.substring(0, className.lastIndexOf('/') + 1)
+				+ (className.endsWith("TField") ? "TField" : className.endsWith("TConstructor") ? "TConstructor" : "TMethod");
+		final int[] patched = { 0 };
+		cr.accept(new ClassVisitor(Opcodes.ASM9, cw) {
+			@Override
+			public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] ex) {
+				boolean target = className.endsWith("TField")
+						? name.equals("checkGetAccess") || name.equals("checkSetAccess")
+						: className.endsWith("TConstructor") ? name.equals("newInstance") : name.equals("invoke");
+				MethodVisitor mv = super.visitMethod(access, name, desc, sig, ex);
+				if (!target) return mv;
+				return new MethodVisitor(Opcodes.ASM9, mv) {
+					@Override
+					public void visitMethodInsn(int op, String owner, String method, String methodDesc, boolean itf) {
+						if (op == Opcodes.INVOKESPECIAL && owner.equals("org/teavm/classlib/java/lang/TIllegalAccessException")
+								&& method.equals("<init>") && methodDesc.equals("()V")) {
+							super.visitTypeInsn(Opcodes.NEW, "java/lang/StringBuilder");
+							super.visitInsn(Opcodes.DUP);
+							super.visitLdcInsn("TeaVM reflection access missing: ");
+							super.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V", false);
+							super.visitVarInsn(Opcodes.ALOAD, 0);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, memberClass, "getDeclaringClass",
+									"()Lorg/teavm/classlib/java/lang/TClass;", false);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "org/teavm/classlib/java/lang/TClass", "getName",
+									"()Ljava/lang/String;", false);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append",
+									"(Ljava/lang/String;)Ljava/lang/StringBuilder;", false);
+							super.visitLdcInsn("#");
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append",
+									"(Ljava/lang/String;)Ljava/lang/StringBuilder;", false);
+							super.visitVarInsn(Opcodes.ALOAD, 0);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, memberClass, "getName", "()Ljava/lang/String;", false);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "append",
+									"(Ljava/lang/String;)Ljava/lang/StringBuilder;", false);
+							super.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "toString",
+									"()Ljava/lang/String;", false);
+							methodDesc = "(Ljava/lang/String;)V";
+							patched[0]++;
+						}
+						super.visitMethodInsn(op, owner, method, methodDesc, itf);
+					}
+
+					@Override
+					public void visitMaxs(int maxStack, int maxLocals) {
+						super.visitMaxs(Math.max(maxStack, 5), maxLocals);
+					}
+				};
+			}
+		}, 0);
+		if (patched[0] == 0) throw new IllegalStateException(className + ": no reflective access check found");
+		Files.write(p, cw.toByteArray());
+		System.out.println("patched " + p + ": reflective access failures name the missing member");
 	}
 
 	/** ReferenceResolver.reportError: Diagnostics.error -> Diagnostics.warning. */
