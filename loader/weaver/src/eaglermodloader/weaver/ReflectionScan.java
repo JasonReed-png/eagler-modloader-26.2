@@ -83,11 +83,15 @@ final class ReflectionScan {
 			for (MethodNode m : cn.methods) {
 				boolean lists = false;
 				boolean listsMethods = false;
+				boolean loadsClassByName = false;
 				Set<String> named = new TreeSet<>();
+				Set<String> loadedByName = new TreeSet<>();
 				for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
 					if (in instanceof MethodInsnNode mi) {
 						if ((mi.owner.equals("java/lang/Class") || mi.owner.equals("java/lang/reflect/Constructor")) && REFLECT.contains(mi.name)) lists = true;
 						if (mi.name.equals("newUpdater") && ATOMIC_FIELD_UPDATERS.contains(mi.owner)) lists = true;
+						if ((mi.owner.equals("java/lang/Class") && mi.name.equals("forName"))
+								|| (mi.owner.equals("java/lang/ClassLoader") && mi.name.equals("loadClass"))) loadsClassByName = true;
 						if (mi.owner.equals("java/lang/Class") && REFLECT_METHODS.contains(mi.name)) listsMethods = true;
 						if (mi.owner.equals("java/lang/reflect/Method") && mi.name.equals("invoke")) {
 							lists = true;
@@ -112,8 +116,13 @@ final class ReflectionScan {
 							changed = true;
 							resources++;
 						}
-					} else if (in instanceof LdcInsnNode ldc && ldc.cst instanceof Type t && t.getSort() == Type.OBJECT) {
-						named.add(t.getInternalName());
+					} else if (in instanceof LdcInsnNode ldc) {
+						if (ldc.cst instanceof Type t && t.getSort() == Type.OBJECT) {
+							named.add(t.getInternalName());
+						} else if (ldc.cst instanceof String s) {
+							String className = className(s);
+							if (className != null) loadedByName.add(className);
+						}
 					} else if (in instanceof TypeInsnNode ti && ti.getOpcode() == Opcodes.CHECKCAST) {
 						named.add(Type.getObjectType(ti.desc).getSort() == Type.OBJECT ? ti.desc : Type.getType(ti.desc).getElementType().getInternalName());
 					} else if (in instanceof FieldInsnNode fi) {
@@ -122,6 +131,8 @@ final class ReflectionScan {
 						if (ft.getSort() == Type.OBJECT) named.add(ft.getInternalName());
 					}
 				}
+				if (loadsClassByName) named.addAll(loadedByName);
+				if (loadsClassByName && !library) reflected.addAll(loadedByName);
 				if (lists && !library) {
 					reflected.add(cn.name);
 					for (String n : named) if (!n.startsWith("java/")) reflected.add(n);
@@ -193,6 +204,18 @@ final class ReflectionScan {
 		System.out.println("[compat] reflection: " + reflected.size() + " classes readable by reflection, " + reflectedMethods.size()
 				+ " classes with reflective methods, " + generic
 				+ " generic field types, " + rewired + " getGenericType calls rewired, " + resources + " getResourceAsStream calls pointed at the mods' files");
+	}
+
+	private static String className(String name) {
+		if (name.isEmpty()) return null;
+		String internalName = name.replace('.', '/');
+		for (String part : internalName.split("/", -1)) {
+			if (part.isEmpty() || !Character.isJavaIdentifierStart(part.charAt(0))) return null;
+			for (int i = 1; i < part.length(); i++) {
+				if (!Character.isJavaIdentifierPart(part.charAt(i))) return null;
+			}
+		}
+		return internalName;
 	}
 
 	private static final String[] LIBRARY_ROOTS = { "com/google/", "org/apache/", "org/eclipse/", "io/netty/", "it/unimi/",
