@@ -13,8 +13,6 @@ multi-key-bindings
 Shulkerboxtooltip
 ukulib
 Crosshair-indicator
-ferrite-core
-immediatelyfast
 continuity
 
 # Not included: Replay Mod and Sodium. Together they made the browser compiler run out of memory
