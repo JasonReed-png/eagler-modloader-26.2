@@ -53,6 +53,8 @@ final class ReflectionScan {
 			"getDeclaredConstructor", "getConstructor", "newInstance", "getRecordComponents");
 	private static final Set<String> REFLECT_METHODS = Set.of("getDeclaredMethods", "getMethods", "getDeclaredMethod", "getMethod",
 			"getRecordComponents");
+	private static final Set<String> ATOMIC_FIELD_UPDATERS = Set.of("java/util/concurrent/atomic/AtomicIntegerFieldUpdater",
+			"java/util/concurrent/atomic/AtomicLongFieldUpdater", "java/util/concurrent/atomic/AtomicReferenceFieldUpdater");
 	private static final String[] JDK_COLLECTIONS = { "java.util.ArrayList", "java.util.LinkedList", "java.util.HashMap",
 			"java.util.LinkedHashMap", "java.util.TreeMap", "java.util.HashSet", "java.util.LinkedHashSet", "java.util.TreeSet",
 			"java.util.ArrayDeque", "java.util.Vector", "java.util.concurrent.ConcurrentHashMap", "java.util.concurrent.CopyOnWriteArrayList" };
@@ -85,6 +87,7 @@ final class ReflectionScan {
 				for (AbstractInsnNode in = m.instructions.getFirst(); in != null; in = in.getNext()) {
 					if (in instanceof MethodInsnNode mi) {
 						if ((mi.owner.equals("java/lang/Class") || mi.owner.equals("java/lang/reflect/Constructor")) && REFLECT.contains(mi.name)) lists = true;
+						if (mi.name.equals("newUpdater") && ATOMIC_FIELD_UPDATERS.contains(mi.owner)) lists = true;
 						if (mi.owner.equals("java/lang/Class") && REFLECT_METHODS.contains(mi.name)) listsMethods = true;
 						if (mi.owner.equals("java/lang/reflect/Method") && mi.name.equals("invoke")) {
 							lists = true;
