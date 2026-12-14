@@ -13,6 +13,9 @@ multi-key-bindings
 Shulkerboxtooltip
 ukulib
 Crosshair-indicator
+Xaeros-world-map
+Xaeros-minimap
+
 
 # Not included: Replay Mod and Sodium. Together they made the browser compiler run out of memory
 # (Replay Mod bundles a web server, Guava and image libraries; Sodium replaces the renderer with
