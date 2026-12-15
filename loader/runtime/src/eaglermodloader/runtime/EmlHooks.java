@@ -7,8 +7,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 
 /**
- * Where the game hands control to the mods. Client mods start at the head of the Options constructor,
- * after Bootstrap.bootStrap() and before Minecraft receives its options, so keybinding registration works.
+ * Where the game hands control to the mods. Client mods start just before Minecraft constructs its options,
+ * after Bootstrap.bootStrap() and client service initialization, so keybinding registration still works.
  * afterBootstrap() starts mods in the singleplayer server worker.
  */
 public final class EmlHooks {
