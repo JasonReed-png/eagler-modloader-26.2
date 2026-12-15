@@ -7,10 +7,9 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 
 /**
- * Where the game hands control to the mods. Called from mixins in the built-in "eaglermodloader" mod:
- * startClient() in the Minecraft constructor, the same place Fabric Loader starts mods on the client
- * (after Bootstrap.bootStrap(), with the registries not yet frozen: Fabric API freezes them later), and
- * afterBootstrap() at the end of Bootstrap.bootStrap(), which starts the mods in the singleplayer server worker.
+ * Where the game hands control to the mods. Client mods start at the head of the Options constructor,
+ * after Bootstrap.bootStrap() and before Minecraft receives its options, so keybinding registration works.
+ * afterBootstrap() starts mods in the singleplayer server worker.
  */
 public final class EmlHooks {
 	private static boolean common, client, clientProgram;
