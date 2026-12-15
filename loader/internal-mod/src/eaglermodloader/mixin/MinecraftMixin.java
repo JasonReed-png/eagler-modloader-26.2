@@ -2,7 +2,6 @@ package eaglermodloader.mixin;
 
 import java.io.File;
 
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -14,14 +13,14 @@ import eaglermodloader.runtime.EmlHooks;
 import eaglermodloader.runtime.GeneratedMods;
 
 /**
- * Starts client mods in the Minecraft constructor, right after the game directory is set (as Fabric does),
- * and lets mods' screen hooks see Eaglercraft's "starting integrated server" screen while a world loads.
+ * Starts client mods after Minecraft has initialized its client services, and lets mods' screen hooks
+ * see Eaglercraft's "starting integrated server" screen while a world loads.
  */
 @Mixin(targets = "net.minecraft.client.Minecraft")
 public abstract class MinecraftMixin {
 	@Shadow @Final public File gameDirectory;
 
-	@Inject(method = "<init>", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;gameDirectory:Ljava/io/File;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+	@Inject(method = "<init>", at = @At("TAIL"))
 	private void eml$startClient(CallbackInfo ci) {
 		EmlHooks.startClient(this.gameDirectory, this);
 	}
