@@ -211,6 +211,12 @@ def main():
 \t\t\t\t}
 \t\t\t}
 \t\t});""")
+    if class_members(classes, "com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip") is not None:
+        compat.append("""\t\tif (com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.config != null
+\t\t\t\t&& com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig != null) {
+\t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.config.preview.alwaysOn = true;
+\t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig.preview.alwaysOn = true;
+\t\t}""")
     # Fabric API's screen events around the world loading screen (see the internal mod's MinecraftMixin)
     ext = "net.fabricmc.fabric.impl.client.screen.GuiExtensions"
     if class_members(classes, ext) is not None:
