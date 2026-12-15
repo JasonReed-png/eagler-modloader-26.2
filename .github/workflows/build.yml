@@ -151,7 +151,6 @@ jobs:
           # test builds keep readable names in crash reports; releases don't
           DIAGNOSTIC: ${{ inputs.diagnostic == true || !(startsWith(github.ref, 'refs/tags/v') || inputs.release == true) }}
           EAGLER_BUILD_CAP_MIB: "13312"
-          EAGLER_LINK_HEAP_MIB: "12544"
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
         run: |
           mkdir -p ../out
