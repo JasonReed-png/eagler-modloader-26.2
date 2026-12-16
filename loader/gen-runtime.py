@@ -66,7 +66,6 @@ KNOWN = {
     "client": "net.fabricmc.api.ClientModInitializer",
     "server": "net.fabricmc.api.DedicatedServerModInitializer",
     "preLaunch": "net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint",
-    "shulkerboxtooltip": "com.misterpemodder.shulkerboxtooltip.api.ShulkerBoxTooltipApi",
 }
 
 def generic_methods(cases, per=150):
