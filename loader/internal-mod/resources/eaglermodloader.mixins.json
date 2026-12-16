@@ -3,6 +3,12 @@
   "minVersion": "0.8",
   "package": "eaglermodloader.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BootstrapMixin", "ClientMainMixin", "MinecraftMixin"],
+  "mixins": [
+    "BootstrapMixin",
+    "ClientMainMixin",
+    "MinecraftMixin",
+    "ModMenuConfigMixin",
+    "ShulkerTooltipConfigMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

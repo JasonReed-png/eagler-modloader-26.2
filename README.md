@@ -71,6 +71,10 @@ no way to send UDP to them from a browser.
 
 The build reports mods it could not apply.
 
+Because browser builds do not provide arbitrary config-file access, Mod Menu and ShulkerBoxTooltip
+use their defaults and keep changes for the current game session only. Shulker box previews are
+shown automatically when hovering a container item.
+
 ## Status
 
 - [ ] Build plain Eaglercraft 26.2 on GitHub Actions
