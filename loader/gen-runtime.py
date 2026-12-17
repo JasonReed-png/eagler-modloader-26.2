@@ -217,6 +217,13 @@ def main():
 \t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.config.preview.alwaysOn = true;
 \t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig.preview.alwaysOn = true;
 \t\t}
+\t\tif (com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.configTree == null
+\t\t\t\t|| com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.config == null
+\t\t\t\t|| com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig == null) {
+\t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.init();
+\t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.config.preview.alwaysOn = true;
+\t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig.preview.alwaysOn = true;
+\t\t}
 \t\tcom.misterpemodder.shulkerboxtooltip.impl.PluginManager.loadColors();
 \t\tcom.misterpemodder.shulkerboxtooltip.impl.PluginManager.loadProviders();
 \t\tcom.misterpemodder.shulkerboxtooltip.impl.provider.PreviewProviderRegistryImpl registry =
