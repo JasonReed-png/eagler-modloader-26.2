@@ -218,7 +218,17 @@ def main():
 \t\t\tcom.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip.savedConfig.preview.alwaysOn = true;
 \t\t}
 \t\tcom.misterpemodder.shulkerboxtooltip.impl.PluginManager.loadColors();
-\t\tcom.misterpemodder.shulkerboxtooltip.impl.PluginManager.loadProviders();""")
+\t\tcom.misterpemodder.shulkerboxtooltip.impl.PluginManager.loadProviders();
+\t\tcom.misterpemodder.shulkerboxtooltip.impl.provider.PreviewProviderRegistryImpl registry =
+\t\t\t\tcom.misterpemodder.shulkerboxtooltip.impl.provider.PreviewProviderRegistryImpl.INSTANCE;
+\t\tif (registry.get(net.minecraft.world.item.Items.SHULKER_BOX) == null) {
+\t\t\tregistry.setLocked(false);
+\t\t\ttry {
+\t\t\t\tnew com.misterpemodder.shulkerboxtooltip.ShulkerBoxTooltip().registerProviders(registry);
+\t\t\t} finally {
+\t\t\t\tregistry.setLocked(true);
+\t\t\t}
+\t\t}""")
     # Fabric API's screen events around the world loading screen (see the internal mod's MinecraftMixin)
     ext = "net.fabricmc.fabric.impl.client.screen.GuiExtensions"
     if class_members(classes, ext) is not None:
